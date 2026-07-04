@@ -1,0 +1,13 @@
+{
+  "name": "claude-session-editor",
+  "version": "1.0.0",
+  "description": "A meta-tool for Claude Code: browse ~/.claude/projects in the browser and edit every event of any session .jsonl file.",
+  "bin": { "claude-session-editor": "server.js" },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=16" },
+  "license": "MIT",
+  "private": true
+}

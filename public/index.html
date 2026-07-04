@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Session Editor</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✳️</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">✳</span>
+      <span class="brand-name">Session Editor</span>
+    </div>
+    <nav class="breadcrumb" id="breadcrumb"></nav>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <button class="side-back" id="side-back" title="Back to projects" hidden>‹</button>
+        <h2 class="sidebar-title" id="sidebar-title">Projects</h2>
+        <input class="filter-input" id="side-filter" placeholder="Filter…" />
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </aside>
+
+    <section class="content" id="content">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">✳</div>
+        <h1>Claude Session Editor</h1>
+        <p>Pick a project on the left, then a session, to edit its raw events.</p>
+        <p class="hint">Edits write straight to the .jsonl — keep Claude Code closed on it.</p>
+      </div>
+
+      <div class="editor" id="editor" hidden>
+        <div class="editor-toolbar" id="editor-toolbar">
+          <div class="toolbar-left">
+            <input class="filter-input wide" id="event-filter" placeholder="Filter events by type or text…" />
+            <span class="chip" id="event-count"></span>
+          </div>
+          <div class="toolbar-right">
+            <div class="view-toggle">
+              <button data-view="structured" class="active" id="view-structured">Events</button>
+              <button data-view="raw" id="view-raw">Raw JSONL</button>
+            </div>
+            <button class="btn ghost" id="btn-add">+ Event</button>
+            <button class="btn ghost" id="btn-reload">Reload</button>
+            <button class="btn primary" id="btn-save" disabled>Save</button>
+          </div>
+        </div>
+
+        <div class="events" id="events"></div>
+
+        <div class="raw-view" id="raw-view" hidden>
+          <textarea class="raw-editor" id="raw-editor" spellcheck="false"></textarea>
+          <div class="raw-status" id="raw-status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

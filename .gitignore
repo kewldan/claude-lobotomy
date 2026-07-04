@@ -1,0 +1,14 @@
+# This tool has zero runtime dependencies, but ignore these just in case.
+node_modules/
+package-lock.json
+
+# Logs
+*.log
+
+# Atomic-save temp files (server writes <file>.tmp-<pid> during save)
+*.tmp-*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp

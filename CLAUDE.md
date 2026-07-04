@@ -34,7 +34,9 @@ A session file is **JSONL**: one JSON object per line, no wrapping array. Each o
 
 ### Save semantics
 
-`PUT /api/sessions/:name/:id` accepts **two payload shapes**: `{events: [obj, …]}` (each object re-serialized to one line) or `{raw: "full jsonl text"}` (every non-empty line validated). Writes are atomic (temp file + `rename`). **Optimistic locking:** the client sends `expectedMtime` from load time; if the file changed on disk the server returns **409** rather than clobbering a live Claude Code session. **There are no backups — saves are destructive and irreversible.**
+`PUT /api/sessions/:name/:id` accepts **two payload shapes**: `{events: [obj, …]}` (each object re-serialized to one line) or `{raw: "full jsonl text"}` (every non-empty line validated). Writes are atomic (temp file + `rename`). **Optimistic locking:** the client sends `expectedMtime` from load time; if the file changed on disk the server returns **409**. `expectedMtime` is **required** (or `force: true`) — omitting both returns **428** so a caller can't silently skip the check. **There are no backups — saves are destructive and irreversible.**
+
+**Network hardening** (this tool touches private files): the server binds to `127.0.0.1` only, rejects any non-loopback `Host` header (DNS-rebinding guard), and blocks cross-origin non-GET requests via an `Origin` check (CSRF guard). Keep all three if you touch the request path.
 
 ### Security invariant
 

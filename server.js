@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Claude Session Editor — a meta-tool for Claude Code.
+ * Claude Lobotomy — a meta-tool for Claude Code.
  *
  * Serves a small web app that lets you browse ~/.claude/projects, pick a
  * session (.jsonl), and edit every event in it. Zero external dependencies:
@@ -281,11 +281,17 @@ async function saveSession(res, projectName, sessionId, req) {
     return fail(res, 400, 'Expected { events: [...] } or { raw: "..." }');
   }
 
-  // Optimistic concurrency: refuse to clobber if file changed since load.
+  // Optimistic concurrency: refuse to clobber if the file changed since load.
+  // Require expectedMtime by default so a caller can't silently skip the check;
+  // pass `force: true` to intentionally overwrite without one.
   let current;
   try { current = await fsp.stat(file); }
   catch { return fail(res, 404, 'Session not found'); }
-  if (payload.expectedMtime && Math.abs(current.mtimeMs - payload.expectedMtime) > 1) {
+  if (payload.expectedMtime == null) {
+    if (payload.force !== true) {
+      return fail(res, 428, 'Provide expectedMtime (from GET) or force:true to overwrite.');
+    }
+  } else if (Math.abs(current.mtimeMs - payload.expectedMtime) > 1) {
     return fail(res, 409, 'File changed on disk since it was loaded. Reload to merge.');
   }
 
@@ -323,8 +329,22 @@ async function serveStatic(res, urlPath) {
 
 // --- Router ---------------------------------------------------------------
 
+const LOOPBACK = ['localhost', '127.0.0.1', '::1'];
+
 const server = http.createServer(async (req, res) => {
   try {
+    // Defense-in-depth for a tool that reads/writes private session files.
+    // The socket is already bound to 127.0.0.1, but a malicious web page could
+    // still try to reach it. Reject any Host that isn't loopback (blocks DNS
+    // rebinding) and any cross-origin state-changing request (blocks CSRF).
+    const hostHeader = (req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+    if (hostHeader && !LOOPBACK.includes(hostHeader)) return fail(res, 403, 'Forbidden host');
+    if (req.method !== 'GET' && req.headers.origin) {
+      let originHost = null;
+      try { originHost = new URL(req.headers.origin).hostname.replace(/^\[|\]$/g, ''); } catch { /* malformed */ }
+      if (!LOOPBACK.includes(originHost)) return fail(res, 403, 'Cross-origin request blocked');
+    }
+
     const url = new URL(req.url, `http://${req.headers.host}`);
     const p = url.pathname;
     const seg = p.split('/').filter(Boolean).map(decodeURIComponent);
@@ -353,9 +373,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+// Bind to loopback only — never expose Claude's session files to the LAN.
+server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}`;
-  console.log('\n  Claude Session Editor');
+  console.log('\n  Claude Lobotomy 🧠');
   console.log('  ─────────────────────');
   console.log(`  Projects: ${PROJECTS_ROOT}`);
   console.log(`  Serving:  ${url}\n`);

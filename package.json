@@ -1,8 +1,8 @@
 {
-  "name": "claude-session-editor",
+  "name": "claude-lobotomy",
   "version": "1.0.0",
-  "description": "A meta-tool for Claude Code: browse ~/.claude/projects in the browser and edit every event of any session .jsonl file.",
-  "bin": { "claude-session-editor": "server.js" },
+  "description": "A meta-tool for Claude Code: browse ~/.claude/projects in the browser and edit (or rewrite) every event of any session .jsonl file.",
+  "bin": { "claude-lobotomy": "server.js" },
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
